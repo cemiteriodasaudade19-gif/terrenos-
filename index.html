@@ -57,6 +57,9 @@ button{border:none;border-radius:10px;padding:10px 16px;font-size:.88rem;font-we
 .hist-atual{border-left:4px solid var(--verde)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--verde-esc);color:#fff;padding:10px 22px;border-radius:24px;font-size:.85rem;display:none;z-index:99;box-shadow:var(--sombra)}
 .vazio{text-align:center;color:var(--texto2);padding:30px;font-size:.9rem}
+.form-inline{background:var(--verde-claro);border:1px solid var(--verde);border-radius:12px;padding:12px;margin-top:10px}
+.form-inline h4{font-size:.8rem;color:var(--verde-esc);margin-bottom:2px}
+.form-inline .acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:600px){.modal{padding:14px}}
 </style>
 </head>
@@ -120,17 +123,66 @@ button{border:none;border-radius:10px;padding:10px 16px;font-size:.88rem;font-we
       </div>
       <label>Endereço</label><input id="f_endereco">
       <label>Informações Pessoais</label><textarea id="f_infoPessoais"></textarea>
+      <div class="form-inline" id="formRevenda" style="display:none">
+        <h4>🔁 Registrar Revenda</h4>
+        <div class="aviso">O proprietário atual irá para o histórico. Preencha os dados do novo proprietário:</div>
+        <div class="linha">
+          <div style="flex:2"><label>Nome do novo proprietário</label><input id="rv_nome"></div>
+          <div><label>Data da revenda</label><input id="rv_data" placeholder="dd/mm/aaaa"></div>
+        </div>
+        <div class="linha">
+          <div><label>RG</label><input id="rv_rg"></div>
+          <div><label>CPF</label><input id="rv_cpf"></div>
+          <div><label>Telefone</label><input id="rv_telefone"></div>
+        </div>
+        <label>Endereço</label><input id="rv_endereco">
+        <label>Informações pessoais</label><textarea id="rv_info"></textarea>
+        <div class="acoes">
+          <button class="btn-claro btn-mini" onclick="document.getElementById('formRevenda').style.display='none'">Cancelar</button>
+          <button class="btn-verde btn-mini" onclick="confirmarRevenda()">✅ Confirmar Revenda</button>
+        </div>
+      </div>
       <div id="listaHistorico"></div>
     </div>
 
     <div class="secao">
       <h3>🕊️ Falecidos no Terreno (gavetas) <button class="btn-verde btn-mini" onclick="addFalecido()">➕ Adicionar</button></h3>
+      <div class="form-inline" id="formFalecido" style="display:none">
+        <h4>🕊️ Novo Falecido</h4>
+        <div class="linha">
+          <div style="flex:2"><label>Nome do falecido</label><input id="fa_nome"></div>
+          <div><label>Gaveta</label><input id="fa_gaveta"></div>
+        </div>
+        <div class="linha">
+          <div><label>Data do sepultamento</label><input id="fa_data" placeholder="dd/mm/aaaa"></div>
+          <div style="flex:2"><label>Observações</label><input id="fa_obs"></div>
+        </div>
+        <div class="acoes">
+          <button class="btn-claro btn-mini" onclick="document.getElementById('formFalecido').style.display='none'">Cancelar</button>
+          <button class="btn-verde btn-mini" onclick="confirmarFalecido()">✅ Adicionar</button>
+        </div>
+      </div>
       <div id="listaFalecidos"></div>
     </div>
 
     <div class="secao">
       <h3>⚱️ Ossário do Terreno (exumações) <button class="btn-verde btn-mini" onclick="addOssario()">➕ Adicionar</button></h3>
       <div class="aviso">Registre aqui cada exumação colocada no ossário deste terreno, com número do lacre e data.</div>
+      <div class="form-inline" id="formOssario" style="display:none">
+        <h4>⚱️ Nova Exumação no Ossário</h4>
+        <div class="linha">
+          <div style="flex:2"><label>Nome do exumado</label><input id="os_nome"></div>
+          <div><label>Nº do lacre</label><input id="os_lacre"></div>
+        </div>
+        <div class="linha">
+          <div><label>Data que foi para o ossário</label><input id="os_data" placeholder="dd/mm/aaaa"></div>
+          <div style="flex:2"><label>Observações</label><input id="os_obs"></div>
+        </div>
+        <div class="acoes">
+          <button class="btn-claro btn-mini" onclick="document.getElementById('formOssario').style.display='none'">Cancelar</button>
+          <button class="btn-verde btn-mini" onclick="confirmarOssario()">✅ Adicionar</button>
+        </div>
+      </div>
       <div id="listaOssario"></div>
     </div>
 
@@ -265,6 +317,7 @@ function abrirModal(idx){
                falecidos:JSON.parse(JSON.stringify((d.falecidos||[]).filter(Boolean))),
                ossario:JSON.parse(JSON.stringify((d.ossario||[]).filter(Boolean)))};
   renderSubListas();
+  ['formRevenda','formFalecido','formOssario'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('modalFundo').classList.add('aberto');
 }
 function fecharModal(){document.getElementById('modalFundo').classList.remove('aberto');}
@@ -285,27 +338,49 @@ function renderSubListas(){
 }
 
 function addFalecido(){
-  const nome=prompt('Nome do falecido:');if(!nome)return;
-  const gaveta=prompt('Número da gaveta (opcional):')||'';
-  const data=prompt('Data do sepultamento (opcional):')||'';
-  const obs=prompt('Observações (opcional):')||'';
-  window._tmp.falecidos.push({nome,gaveta,data,obs});renderSubListas();
+  ['fa_nome','fa_gaveta','fa_data','fa_obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('formFalecido').style.display='block';
+  document.getElementById('fa_nome').focus();
+}
+function confirmarFalecido(){
+  const nome=document.getElementById('fa_nome').value.trim();
+  if(!nome){toast('Informe o nome do falecido');return;}
+  window._tmp.falecidos.push({nome,gaveta:document.getElementById('fa_gaveta').value.trim(),
+    data:document.getElementById('fa_data').value.trim(),obs:document.getElementById('fa_obs').value.trim()});
+  document.getElementById('formFalecido').style.display='none';
+  renderSubListas();
 }
 function addOssario(){
-  const nome=prompt('Nome do exumado:');if(!nome)return;
-  const lacre=prompt('Número do lacre:')||'';
-  const data=prompt('Data em que foi para o ossário:')||'';
-  const obs=prompt('Observações (opcional):')||'';
-  window._tmp.ossario.push({nome,lacre,data,obs});renderSubListas();
+  ['os_nome','os_lacre','os_data','os_obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('formOssario').style.display='block';
+  document.getElementById('os_nome').focus();
+}
+function confirmarOssario(){
+  const nome=document.getElementById('os_nome').value.trim();
+  if(!nome){toast('Informe o nome do exumado');return;}
+  window._tmp.ossario.push({nome,lacre:document.getElementById('os_lacre').value.trim(),
+    data:document.getElementById('os_data').value.trim(),obs:document.getElementById('os_obs').value.trim()});
+  document.getElementById('formOssario').style.display='none';
+  renderSubListas();
 }
 function revenda(){
+  ['rv_nome','rv_data','rv_rg','rv_cpf','rv_telefone','rv_endereco','rv_info'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('formRevenda').style.display='block';
+  document.getElementById('rv_nome').focus();
+}
+function confirmarRevenda(){
+  const novo=document.getElementById('rv_nome').value.trim();
+  if(!novo){toast('Informe o nome do novo proprietário');return;}
   const atual=document.getElementById('f_proprietario').value.trim();
-  const novo=prompt('Nome do NOVO proprietário:');if(!novo)return;
-  const dataRev=prompt('Data da revenda (opcional):')||'';
-  if(atual)window._tmp.historico.push({nome:atual,data:dataRev,obs:'Revenda'});
+  if(atual)window._tmp.historico.push({nome:atual,data:document.getElementById('rv_data').value.trim(),obs:'Revenda'});
   document.getElementById('f_proprietario').value=novo;
-  ['f_rg','f_cpf','f_telefone','f_endereco','f_infoPessoais'].forEach(id=>document.getElementById(id).value='');
-  renderSubListas();toast('Revenda registrada — preencha os dados do novo proprietário e salve.');
+  document.getElementById('f_rg').value=document.getElementById('rv_rg').value.trim();
+  document.getElementById('f_cpf').value=document.getElementById('rv_cpf').value.trim();
+  document.getElementById('f_telefone').value=document.getElementById('rv_telefone').value.trim();
+  document.getElementById('f_endereco').value=document.getElementById('rv_endereco').value.trim();
+  document.getElementById('f_infoPessoais').value=document.getElementById('rv_info').value.trim();
+  document.getElementById('formRevenda').style.display='none';
+  renderSubListas();toast('🔁 Revenda registrada — clique em Salvar para gravar');
 }
 
 function salvarTerreno(){
