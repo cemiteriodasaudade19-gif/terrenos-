@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terrenos Particulares — Cemitério da Saudade</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --borda:#e6e0d4; --texto:#3d3a33; --texto2:#8a8375;
+  --verde:#7a9471; --verde-esc:#5f7a57; --verde-claro:#eef3ec;
+  --areia:#f1ece1; --dourado:#c2a878; --azul:#6d8aa5; --azul-claro:#eaf0f5;
+  --vermelho:#b5726b; --vermelho-claro:#f7ecea; --sombra:0 2px 10px rgba(90,80,60,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--texto);min-height:100vh}
+header{background:linear-gradient(135deg,#8aa583,#6d8a66);color:#fff;padding:18px 20px;box-shadow:var(--sombra)}
+header h1{font-size:1.25rem;font-weight:600}
+header p{font-size:.8rem;opacity:.9;margin-top:2px}
+.topo-status{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.2);border-radius:20px;padding:3px 12px;font-size:.72rem}
+.container{max-width:1000px;margin:0 auto;padding:16px}
+.painel{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;font-size:.9rem;background:#fffdf9;color:var(--texto);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--verde)}
+textarea{resize:vertical;min-height:64px}
+label{font-size:.72rem;font-weight:600;color:var(--texto2);text-transform:uppercase;letter-spacing:.4px;display:block;margin:10px 0 4px}
+.linha{display:flex;gap:10px;flex-wrap:wrap}
+.linha>div{flex:1;min-width:140px}
+button{border:none;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;transition:.15s}
+.btn-verde{background:var(--verde);color:#fff}.btn-verde:hover{background:var(--verde-esc)}
+.btn-claro{background:var(--areia);color:var(--texto)}.btn-claro:hover{background:#e7e0d0}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-vermelho{background:var(--vermelho-claro);color:var(--vermelho)}
+.btn-mini{padding:5px 10px;font-size:.75rem;border-radius:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--areia);border:1px solid var(--borda);border-radius:20px;padding:5px 13px;font-size:.78rem;cursor:pointer;color:var(--texto2)}
+.chip.ativo{background:var(--verde);border-color:var(--verde);color:#fff}
+.card-terreno{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--sombra);cursor:pointer;transition:.15s}
+.card-terreno:hover{border-color:var(--verde);transform:translateY(-1px)}
+.card-terreno .titulo{font-weight:700;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-terreno .sub{font-size:.82rem;color:var(--texto2);margin-top:4px}
+.tag{font-size:.68rem;font-weight:700;border-radius:8px;padding:3px 9px;letter-spacing:.3px}
+.tag-simples{background:var(--azul-claro);color:var(--azul)}
+.tag-duplo{background:#f3ecdd;color:#9c7f45}
+.tag-verde{background:var(--verde-claro);color:var(--verde-esc)}
+.tag-cinza{background:var(--areia);color:var(--texto2)}
+.modal-fundo{position:fixed;inset:0;background:rgba(60,55,45,.45);display:none;align-items:flex-start;justify-content:center;padding:18px;z-index:50;overflow:auto}
+.modal-fundo.aberto{display:flex}
+.modal{background:var(--card);border-radius:16px;max-width:760px;width:100%;padding:20px;margin:auto;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.modal h2{font-size:1.05rem;color:var(--verde-esc);display:flex;justify-content:space-between;align-items:center}
+.secao{background:#fbfaf6;border:1px solid var(--borda);border-radius:12px;padding:12px;margin-top:14px}
+.secao h3{font-size:.85rem;color:var(--verde-esc);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.item-lista{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px;margin-top:8px;font-size:.85rem}
+.item-lista .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rodape-modal{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.aviso{font-size:.75rem;color:var(--texto2);margin-top:6px}
+.hist-atual{border-left:4px solid var(--verde)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--verde-esc);color:#fff;padding:10px 22px;border-radius:24px;font-size:.85rem;display:none;z-index:99;box-shadow:var(--sombra)}
+.vazio{text-align:center;color:var(--texto2);padding:30px;font-size:.9rem}
+@media(max-width:600px){.modal{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Terrenos Particulares</h1>
+  <p>Cemitério da Saudade — consulta e edição sincronizada</p>
+  <div class="topo-status">
+    <span class="badge" id="badgeTotal">0 terrenos</span>
+    <span class="badge" id="badgeSync">⏳ conectando…</span>
+    <span class="badge" id="badgeFila" style="display:none">💾 salvando…</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="painel" id="painelConfig" style="display:none">
+    <label>URL do App da Web (Apps Script)</label>
+    <input id="inpApiUrl" placeholder="https://script.google.com/macros/s/AKfy.../exec">
+    <div style="margin-top:10px"><button class="btn-verde" onclick="salvarApiUrl()">✅ Conectar</button></div>
+  </div>
+
+  <div class="painel">
+    <div class="linha">
+      <div style="flex:3"><input id="inpBusca" placeholder="🔍 Buscar por proprietário, falecido, nº do terreno, CPF, telefone…" oninput="render()"></div>
+      <div><button class="btn-verde" style="width:100%" onclick="novoTerreno()">➕ Novo Terreno</button></div>
+    </div>
+    <div class="chips" id="chipsQuadras"></div>
+  </div>
+
+  <div id="lista"></div>
+</div>
+
+<div class="modal-fundo" id="modalFundo">
+  <div class="modal">
+    <h2><span id="modalTitulo">Terreno</span><button class="btn-claro btn-mini" onclick="fecharModal()">✖ Fechar</button></h2>
+
+    <div class="secao">
+      <h3>📍 Dados do Terreno</h3>
+      <div class="linha">
+        <div><label>Nº Cadastro (CT)</label><input id="f_id"></div>
+        <div><label>Quadra</label><input id="f_quadra"></div>
+        <div><label>Número</label><input id="f_numero"></div>
+        <div><label>Letra</label><input id="f_letra"></div>
+      </div>
+      <div class="linha">
+        <div><label>Tipo</label><select id="f_tipo"><option value="">—</option><option>SIMPLES</option><option>DUPLO</option></select></div>
+        <div><label>Quantidade de Gavetas</label><input id="f_gavetas" type="number" min="0"></div>
+        <div><label>Contrato</label><input id="f_contrato"></div>
+      </div>
+    </div>
+
+    <div class="secao">
+      <h3>👤 Proprietário Atual <button class="btn-azul btn-mini" onclick="revenda()">🔁 Revenda do Terreno</button></h3>
+      <div class="linha">
+        <div style="flex:2"><label>Nome do Proprietário</label><input id="f_proprietario"></div>
+        <div><label>Telefone</label><input id="f_telefone"></div>
+      </div>
+      <div class="linha">
+        <div><label>RG</label><input id="f_rg"></div>
+        <div><label>CPF</label><input id="f_cpf"></div>
+      </div>
+      <label>Endereço</label><input id="f_endereco">
+      <label>Informações Pessoais</label><textarea id="f_infoPessoais"></textarea>
+      <div id="listaHistorico"></div>
+    </div>
+
+    <div class="secao">
+      <h3>🕊️ Falecidos no Terreno (gavetas) <button class="btn-verde btn-mini" onclick="addFalecido()">➕ Adicionar</button></h3>
+      <div id="listaFalecidos"></div>
+    </div>
+
+    <div class="secao">
+      <h3>⚱️ Ossário do Terreno (exumações) <button class="btn-verde btn-mini" onclick="addOssario()">➕ Adicionar</button></h3>
+      <div class="aviso">Registre aqui cada exumação colocada no ossário deste terreno, com número do lacre e data.</div>
+      <div id="listaOssario"></div>
+    </div>
+
+    <div class="secao">
+      <h3>📝 Observações</h3>
+      <textarea id="f_obs"></textarea>
+    </div>
+
+    <div class="rodape-modal">
+      <button class="btn-claro" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-verde" onclick="salvarTerreno()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let API_URL = localStorage.getItem('terrenos_api_url') || '';
+let dados = JSON.parse(localStorage.getItem('terrenos_cache') || '[]');
+let quadraSel = 'TODAS';
+let editandoIdx = -1;
+let saveQueue = {}, isSaving = false;
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ---------- JSONP ----------
+function jsonp(params, cb){
+  const nome='cb_'+Math.random().toString(36).slice(2);
+  window[nome]=function(r){cb(r);delete window[nome];s.remove();};
+  const s=document.createElement('script');
+  const q=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  s.src=API_URL+'?callback='+nome+'&'+q;
+  s.onerror=function(){cb({ok:false,erro:'falha de rede'});delete window[nome];s.remove();};
+  document.body.appendChild(s);
+}
+
+function salvarApiUrl(){
+  const u=document.getElementById('inpApiUrl').value.trim();
+  if(!u.includes('script.google.com')){toast('URL inválida');return;}
+  API_URL=u;localStorage.setItem('terrenos_api_url',u);
+  document.getElementById('painelConfig').style.display='none';
+  sincronizar();
+}
+
+// ---------- Sincronização ----------
+function sincronizar(){
+  if(!API_URL){document.getElementById('painelConfig').style.display='block';document.getElementById('badgeSync').textContent='⚙️ configurar URL';return;}
+  if(isSaving||Object.keys(saveQueue).length){return;}
+  jsonp({action:'getAll'},function(r){
+    if(r.ok&&Array.isArray(r.data)){
+      // merge defensivo: nunca perder mais itens locais que o servidor
+      const local={};dados.forEach(d=>local[d.id]=d);
+      r.data.forEach(sv=>{
+        const lc=local[sv.id];
+        if(lc){
+          ['historico','falecidos','ossario'].forEach(k=>{
+            const a=(lc[k]||[]).filter(Boolean), b=(sv[k]||[]).filter(Boolean);
+            if(a.length>b.length){sv[k]=a;saveQueue[sv.id]=true;}
+          });
+        }
+      });
+      const ids=new Set(r.data.map(d=>d.id));
+      dados=r.data.concat(dados.filter(d=>!ids.has(d.id)&&(saveQueue[d.id]=true)));
+      localStorage.setItem('terrenos_cache',JSON.stringify(dados));
+      document.getElementById('badgeSync').textContent='🟢 sincronizado';
+      render();flushQueue();
+    } else {
+      document.getElementById('badgeSync').textContent='🔴 sem conexão';
+    }
+  });
+}
+setInterval(sincronizar,30000);
+
+function enfileirar(id){saveQueue[id]=true;flushQueue();}
+function flushQueue(){
+  if(isSaving)return;
+  const ids=Object.keys(saveQueue);
+  if(!ids.length){document.getElementById('badgeFila').style.display='none';return;}
+  document.getElementById('badgeFila').style.display='inline';
+  const id=ids[0];const rec=dados.find(d=>d.id===id);
+  if(!rec){delete saveQueue[id];flushQueue();return;}
+  isSaving=true;
+  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+  jsonp({action:'save',data:b64},function(r){
+    isSaving=false;
+    if(r.ok){delete saveQueue[id];}
+    setTimeout(flushQueue,300);
+  });
+}
+
+// ---------- Render ----------
+function render(){
+  const busca=(document.getElementById('inpBusca').value||'').toLowerCase();
+  const quadras=['TODAS',...[...new Set(dados.map(d=>d.quadra||'SEM QUADRA'))].sort()];
+  document.getElementById('chipsQuadras').innerHTML=quadras.map(q=>
+    `<span class="chip ${q===quadraSel?'ativo':''}" onclick="quadraSel='${esc(q)}';render()">${q==='TODAS'?'Todas as quadras':'Q. '+esc(q)}</span>`).join('');
+  let lista=dados.filter(d=>quadraSel==='TODAS'||(d.quadra||'SEM QUADRA')===quadraSel);
+  if(busca){
+    lista=lista.filter(d=>{
+      const fal=(d.falecidos||[]).filter(Boolean).map(f=>f.nome).join(' ');
+      const oss=(d.ossario||[]).filter(Boolean).map(f=>f.nome).join(' ');
+      const hist=(d.historico||[]).filter(Boolean).map(h=>h.nome).join(' ');
+      return (d.proprietario+' '+d.id+' '+d.cpf+' '+d.telefone+' '+d.numero+' '+fal+' '+oss+' '+hist).toLowerCase().includes(busca);
+    });
+  }
+  document.getElementById('badgeTotal').textContent=dados.length+' terrenos';
+  lista.sort((a,b)=>(a.quadra||'').localeCompare(b.quadra||'')||String(a.numero).padStart(5,'0').localeCompare(String(b.numero).padStart(5,'0')));
+  document.getElementById('lista').innerHTML=lista.length?lista.slice(0,300).map(d=>{
+    const idx=dados.indexOf(d);
+    const nf=(d.falecidos||[]).filter(Boolean).length, no=(d.ossario||[]).filter(Boolean).length;
+    return `<div class="card-terreno" onclick="abrirModal(${idx})">
+      <div class="titulo"><span>Q. ${esc(d.quadra)} — Nº ${esc(d.numero)}${d.letra?' '+esc(d.letra):''} <span style="color:var(--texto2);font-weight:400;font-size:.8rem">(CT ${esc(d.id)})</span></span>
+      <span>${d.tipo?`<span class="tag ${d.tipo==='DUPLO'?'tag-duplo':'tag-simples'}">${esc(d.tipo)}</span>`:''}
+      ${d.gavetas?`<span class="tag tag-cinza">${esc(d.gavetas)} gav.</span>`:''}
+      ${nf?`<span class="tag tag-verde">🕊️ ${nf}</span>`:''}
+      ${no?`<span class="tag tag-cinza">⚱️ ${no}</span>`:''}</span></div>
+      <div class="sub">👤 ${esc(d.proprietario)||'<i>sem proprietário</i>'}${d.telefone?' • 📞 '+esc(d.telefone):''}</div>
+    </div>`;}).join('')+(lista.length>300?'<div class="vazio">Mostrando 300 primeiros — refine a busca.</div>':'')
+    :'<div class="vazio">Nenhum terreno encontrado.</div>';
+}
+
+// ---------- Modal ----------
+function abrirModal(idx){
+  editandoIdx=idx;
+  const d=idx>=0?dados[idx]:{id:'',quadra:'',numero:'',letra:'',tipo:'',gavetas:'',proprietario:'',rg:'',cpf:'',telefone:'',endereco:'',infoPessoais:'',contrato:'',historico:[],falecidos:[],ossario:[],obs:''};
+  document.getElementById('modalTitulo').textContent=idx>=0?`Terreno Q.${d.quadra} Nº ${d.numero}`:'Novo Terreno';
+  ['id','quadra','numero','letra','tipo','gavetas','contrato','proprietario','telefone','rg','cpf','endereco','infoPessoais','obs'].forEach(k=>document.getElementById('f_'+k).value=d[k]||'');
+  document.getElementById('f_id').disabled=idx>=0;
+  window._tmp={historico:JSON.parse(JSON.stringify((d.historico||[]).filter(Boolean))),
+               falecidos:JSON.parse(JSON.stringify((d.falecidos||[]).filter(Boolean))),
+               ossario:JSON.parse(JSON.stringify((d.ossario||[]).filter(Boolean)))};
+  renderSubListas();
+  document.getElementById('modalFundo').classList.add('aberto');
+}
+function fecharModal(){document.getElementById('modalFundo').classList.remove('aberto');}
+function novoTerreno(){abrirModal(-1);}
+
+function renderSubListas(){
+  const t=window._tmp;
+  document.getElementById('listaHistorico').innerHTML=t.historico.length?
+    '<label style="margin-top:12px">Histórico de proprietários (revendas)</label>'+t.historico.map((h,i)=>
+    `<div class="item-lista"><div class="top"><b>${esc(h.nome)}</b><button class="btn-vermelho btn-mini" onclick="window._tmp.historico.splice(${i},1);renderSubListas()">🗑️</button></div>
+    <div style="color:var(--texto2)">${h.data?'Até '+esc(h.data):''} ${h.obs?'• '+esc(h.obs):''}</div></div>`).join(''):'';
+  document.getElementById('listaFalecidos').innerHTML=t.falecidos.map((f,i)=>
+    `<div class="item-lista"><div class="top"><b>🕊️ ${esc(f.nome)}</b><button class="btn-vermelho btn-mini" onclick="window._tmp.falecidos.splice(${i},1);renderSubListas()">🗑️</button></div>
+    <div style="color:var(--texto2)">${f.gaveta?'Gaveta '+esc(f.gaveta):''} ${f.data?'• Sepultado em '+esc(f.data):''} ${f.obs?'• '+esc(f.obs):''}</div></div>`).join('')||'<div class="aviso">Nenhum falecido cadastrado.</div>';
+  document.getElementById('listaOssario').innerHTML=t.ossario.map((o,i)=>
+    `<div class="item-lista"><div class="top"><b>⚱️ ${esc(o.nome)}</b><button class="btn-vermelho btn-mini" onclick="window._tmp.ossario.splice(${i},1);renderSubListas()">🗑️</button></div>
+    <div style="color:var(--texto2)">Lacre: <b>${esc(o.lacre)||'—'}</b> ${o.data?'• Para o ossário em '+esc(o.data):''} ${o.obs?'• '+esc(o.obs):''}</div></div>`).join('')||'<div class="aviso">Nenhuma exumação no ossário deste terreno.</div>';
+}
+
+function addFalecido(){
+  const nome=prompt('Nome do falecido:');if(!nome)return;
+  const gaveta=prompt('Número da gaveta (opcional):')||'';
+  const data=prompt('Data do sepultamento (opcional):')||'';
+  const obs=prompt('Observações (opcional):')||'';
+  window._tmp.falecidos.push({nome,gaveta,data,obs});renderSubListas();
+}
+function addOssario(){
+  const nome=prompt('Nome do exumado:');if(!nome)return;
+  const lacre=prompt('Número do lacre:')||'';
+  const data=prompt('Data em que foi para o ossário:')||'';
+  const obs=prompt('Observações (opcional):')||'';
+  window._tmp.ossario.push({nome,lacre,data,obs});renderSubListas();
+}
+function revenda(){
+  const atual=document.getElementById('f_proprietario').value.trim();
+  const novo=prompt('Nome do NOVO proprietário:');if(!novo)return;
+  const dataRev=prompt('Data da revenda (opcional):')||'';
+  if(atual)window._tmp.historico.push({nome:atual,data:dataRev,obs:'Revenda'});
+  document.getElementById('f_proprietario').value=novo;
+  ['f_rg','f_cpf','f_telefone','f_endereco','f_infoPessoais'].forEach(id=>document.getElementById(id).value='');
+  renderSubListas();toast('Revenda registrada — preencha os dados do novo proprietário e salve.');
+}
+
+function salvarTerreno(){
+  const g=id=>document.getElementById('f_'+id).value.trim();
+  const id=g('id');
+  if(!id){toast('Informe o Nº de cadastro (CT)');return;}
+  if(editandoIdx<0&&dados.some(d=>d.id===id)){toast('Já existe terreno com esse CT');return;}
+  const rec={id,quadra:g('quadra'),numero:g('numero'),letra:g('letra'),tipo:g('tipo'),gavetas:g('gavetas'),
+    contrato:g('contrato'),proprietario:g('proprietario'),rg:g('rg'),cpf:g('cpf'),telefone:g('telefone'),
+    endereco:g('endereco'),infoPessoais:g('infoPessoais'),obs:g('obs'),
+    historico:window._tmp.historico,falecidos:window._tmp.falecidos,ossario:window._tmp.ossario};
+  if(editandoIdx>=0)dados[editandoIdx]=rec;else dados.push(rec);
+  localStorage.setItem('terrenos_cache',JSON.stringify(dados));
+  enfileirar(id);fecharModal();render();toast('💾 Salvo e enviado para sincronização');
+}
+
+// ---------- Início ----------
+if(!API_URL)document.getElementById('painelConfig').style.display='block';
+render();sincronizar();
+</script>
+</body>
+</html>
